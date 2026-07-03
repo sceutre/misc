@@ -5,8 +5,8 @@ INSTALL_DIR := ../../apps/Misc
 
 CC := gcc
 CFLAGS = -std=c99 -MT $@ -MMD -MP -MF $(BUILD_DIR)/$*.d 
-CFLAGS += -fPIC -DNO_SSL -Wall -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Werror 
-EXE := $(BIN_DIR)/misc.exe
+CFLAGS += -fPIC -DNO_SSL -Wall -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign 
+EXE := $(BIN_DIR)/misc
 
 ifeq ($(OS),Windows_NT)
   detected_OS := Windows
@@ -35,13 +35,13 @@ OBJ_FILES := $(C_FILES:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 DEP_FILES := $(C_FILES:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.d)
 DIRS := $(BIN_DIR) $(patsubst $(SRC_DIR)%,$(BUILD_DIR)%,$(shell find $(SRC_DIR) -type d))
 
-esbuild := web/node_modules_dev/node_modules/.pnpm/node_modules/esbuild-windows-64/esbuild.exe
+esbuild := ./node_modules_dev/node_modules/.pnpm/node_modules/esbuild-linux-64/bin/esbuild
 tsc := ./node_modules_dev/node_modules/typescript/bin/tsc
 httpserver := ./node_modules_dev/node_modules/http-server/bin/http-server
 cleancss := ./node_modules_dev/node_modules/clean-css-cli/bin/cleancss
 
 .DEFAULT: all
-.PHONY: all, clean, run, dirs, fresh, debug, release, web, webwatch, install, css
+.PHONY: all, clean, run, dirs, fresh, debug, release, web, webwatch, install, css, server
 
 all: debug
 
@@ -49,22 +49,24 @@ debug: CFLAGS += -g -g3 -O0 -DDEBUG
 debug: dirs web $(EXE)
 
 release: CFLAGS += -O2 -s 
-release: dirs web $(EXE)
+release: dirs  $(EXE)
 
 fresh: clean debug
 
 $(OBJ_FILES): $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(BUILD_DIR)/%.d
-	@$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) $(CFLAGS) -c -o $@ $<
 	@printf "  \xE2\x9c\x93 $@\n"
 
+server:
+	g++ server/src++/misc.cc -std=c++20 -o $(BIN_DIR)/misc -lssl -lcrypto -O3
+
 $(EXE): $(OBJ_FILES)
-	@$(CC) -o $@ $^ $(LIBS)
+	$(CC) -o $@ $^ $(LIBS)
 	@printf "  \xE2\x9c\x93 $(EXE)\n"
 
 dirs:
 	@mkdir -p $(DIRS)
 	@mkdir -p $(BIN_DIR)/srcroot/dev
-	@if [ ! -e bin/srcroot/dev/node_modules ]; then cmd //c "mklink /D bin\srcroot\dev\node_modules ..\..\..\web\node_modules" > /dev/null ; fi 
 	@printf "  \xE2\x9c\x93 $@\n"
 
 clean:
@@ -80,10 +82,10 @@ webwatch: $(CSS) $(ASSETS)
 	@cd web && $(tsc) -w
 
 $(JS): $(shell find web/src -name *.ts* -type f)
-	@cd web && $(tsc)
-	@printf "  \xE2\x9c\x93 tsc\n"
-	@cd .  && $(esbuild) $(BIN_DIR)/srcroot/dev/main.js --bundle --log-level=warning --outfile=$(BIN_DIR)/srcroot/prod/bundle.js
-	@printf "  \xE2\x9c\x93 $@\n"
+	cd web && $(tsc)
+	printf "  \xE2\x9c\x93 tsc\n"
+	cd web  && $(esbuild) $(BIN_DIR)/srcroot/dev/main.js --bundle --log-level=warning --outfile=$(BIN_DIR)/srcroot/prod/bundle.js
+	printf "  \xE2\x9c\x93 $@\n"
 
 $(CSS): $(shell find web/src -name *.css -type f)
 	@cd web && $(cleancss) src/css/style.css  --skip-rebase -o ../bin/srcroot/prod/bundle.css
@@ -101,8 +103,7 @@ install: release
 	@rm -rf $(INSTALL_DIR)/misc.exe $(INSTALL_DIR)/srcroot
 	@rm $(BIN_DIR)/srcroot/dev/node_modules
 	@cp -R $(BIN_DIR)/misc.exe $(BIN_DIR)/srcroot $(INSTALL_DIR)
-	@cmd //c "mklink /D bin\srcroot\dev\node_modules ..\..\..\web\node_modules" > /dev/null
-	@printf "  \xE2\x9c\x93 $@\n"
+	@printf "  \xE2\x9sc\x93 $@\n"
 
 css: $(CSS)
 

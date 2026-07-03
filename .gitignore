@@ -4,3 +4,8 @@
 node_modules
 /.vscode/
 /bin_old/
+/dist/
+/web/tsconfig.tsbuildinfo
+/nohup.out
+/server/cert/cert.pem
+/server/cert/key.pem

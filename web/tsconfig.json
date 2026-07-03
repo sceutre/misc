@@ -1,19 +1,18 @@
 {
-  "compilerOptions": {
-   "target": "es2021",
-   "module": "es2020",
-    "moduleResolution": "node",
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact",
-    "outDir": "../bin/srcroot/dev",
-    "rootDir": "./src",
-    "removeComments": true,
-    "strict": true,
-    "incremental": true,
-    "allowJs": true
+   "compilerOptions": {
+      "target": "es2022",
+      "module": "es2022",
+      "moduleResolution": "bundler",
+      "isolatedModules": true,
+      "esModuleInterop": true,
+      "jsx": "react-jsx",
+      "strict": true,
+      "incremental": true,
+      "skipLibCheck": true,
    },
-  "exclude": [
+   "exclude": [
       "node_modules",
-      "bin"
-   ],
+      "bin",
+      "src-old"
+   ]
 }

@@ -1,0 +1,4 @@
+#!/bin/sh -x
+killall misc
+nohup ./dist/misc -port 11334 -data dist/data -appdata dist/appdata &
+

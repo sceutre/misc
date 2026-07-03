@@ -4,10 +4,17 @@
 <head>
    <meta charset="utf-8">
    <title>misc</title>
-   <link rel="stylesheet" href="/-/src/prod/bundle.css">
-   <script type="module" src="/-/src/prod/bundle.js"></script>
+   <link rel="icon" type="image/x-icon" href="/appdata/img/favicon.ico"/>
+   <link rel="stylesheet" href="/appdata/main.css">
+
+   <script type="module" src="/appdata/main.js"></script>
 </head>
 
-<body><div id="react"></div></body>
-
+<body>
+   <div id="react"></div>
+   <input type="file" id="fileUploader" accept="image/*" style="display: none;">
+</body>
+<script>
+   document.body.style.background = localStorage.getItem("theme") == "light" ? "#fcfcfc" : "#120e08";
+</script>
 </html>
