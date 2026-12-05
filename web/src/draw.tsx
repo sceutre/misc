@@ -46,7 +46,12 @@ function onChange(elements: readonly OrderedExcalidrawElement[], appState: AppSt
       if (appState.theme != store.data.theme) {
          toggleTheme();
       }
-      serverQueueUpload(() => serializeAsJSON(uploadObject!.elements, uploadObject!.appState, uploadObject!.files, "database"), 2000);
+      serverQueueUpload(() => {
+         let x = serializeAsJSON(uploadObject!.elements, uploadObject!.appState, uploadObject!.files, "database");
+         let y = JSON.parse(x);
+         y.files = uploadObject?.files;
+         return JSON.stringify(y);
+      }, 2000);
    }
 }
 
