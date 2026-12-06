@@ -1,0 +1,4 @@
+#!/bin/sh -x
+taskkill -IM misc.exe
+nohup ./dist/misc -port 11334 -data ../../WorkDrive-smeethes/My\ Folders/MiscData -appdata dist/appdata &
+
